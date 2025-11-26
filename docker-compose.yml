@@ -1,0 +1,41 @@
+name: librebooking
+
+services:
+  db:
+    image: linuxserver/mariadb:10.6.13
+    restart: always
+    volumes:
+      - db_data:/config
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Sao_Paulo
+      - MYSQL_ROOT_PASSWORD=MinhaSenhaForte123
+    ports:
+      - "3307:3306"
+
+  app:
+    image: librebooking/librebooking:develop
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    volumes:
+      - ./tpl:/var/www/html/tpl
+      - ./Pages:/var/www/html/Pages
+      - ./Web:/var/www/html/Web
+      - ./lib:/var/www/html/lib
+      - ./php-dev.ini:/etc/php/8.3/cli/conf.d/99-php-dev.ini
+    environment:
+      - LB_DB_NAME=librebooking
+      - LB_DB_USER=lb_user
+      - LB_DB_USER_PWD=SenhaUser123
+      - LB_DB_HOST=db
+      - LB_INSTALL_PWD=SenhaInstall123
+      - TZ=America/Sao_Paulo
+      - SCRIPT_URL=http://localhost:8080/Web
+
+volumes:
+  db_data:
+  app_config:
